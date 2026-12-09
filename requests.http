@@ -1,0 +1,429 @@
+@baseUrl = http://localhost:3000
+@nonExistentObjectId = 000000000000000000000000
+@invalidObjectId = not-a-valid-object-id
+
+### ==========================
+### FILMS
+### ==========================
+
+### Create a film (Positive - 201 Created)
+# @name createFilm
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{
+  "title": "Dune",
+  "durationMinutes": 148,
+  "releaseYear": 2010
+}
+
+### Save film ID
+@filmId = {{createFilm.response.body.id}}
+
+### Create another film for standalone deletion testing (Positive - 201 Created)
+# @name createSecondFilm
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{
+  "title": "Arrival",
+  "durationMinutes": 169,
+  "releaseYear": 2014
+}
+
+### Save second film ID
+@secondFilmId = {{createSecondFilm.response.body.id}}
+
+### Get all films (Positive - 200 OK)
+GET {{baseUrl}}/films
+
+### Get a specific film by ID (Positive - 200 OK)
+GET {{baseUrl}}/films/{{filmId}}
+
+### Get a film with invalid ObjectId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/films/{{invalidObjectId}}
+
+### Get a non-existent film (Negative - 404 Not Found)
+GET {{baseUrl}}/films/{{nonExistentObjectId}}
+
+### Update a film (Positive - 200 OK)
+PATCH {{baseUrl}}/films/{{filmId}}
+Content-Type: application/json
+
+{
+  "title": "Dune Remastered"
+}
+
+### Update a film with invalid ObjectId format (Negative - 400 Bad Request)
+PATCH {{baseUrl}}/films/{{invalidObjectId}}
+Content-Type: application/json
+
+{
+  "title": "Invalid ID"
+}
+
+### Update a non-existent film (Negative - 404 Not Found)
+PATCH {{baseUrl}}/films/{{nonExistentObjectId}}
+Content-Type: application/json
+
+{
+  "title": "Non-existent"
+}
+
+### Update a film with invalid field type (Negative - 400 Bad Request)
+PATCH {{baseUrl}}/films/{{filmId}}
+Content-Type: application/json
+
+{
+  "durationMinutes": -5
+}
+
+### Create a film with validation error (Negative - 400 Bad Request)
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{
+  "title": "",
+  "durationMinutes": -10,
+  "releaseYear": 1800
+}
+
+
+### ==========================
+### HALLS
+### ==========================
+
+### Create a hall (Positive - 201 Created)
+# @name createHall
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{
+  "name": "IMAX 5D",
+  "rows": 10,
+  "seatsPerRow": 15
+}
+
+### Save hall ID
+@hallId = {{createHall.response.body.id}}
+
+### Get all halls (Positive - 200 OK)
+GET {{baseUrl}}/halls
+
+### Get a specific hall with seats (Positive - 200 OK)
+GET {{baseUrl}}/halls/{{hallId}}
+
+### Get a hall with invalid ObjectId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/halls/{{invalidObjectId}}
+
+### Get a non-existent hall (Negative - 404 Not Found)
+GET {{baseUrl}}/halls/{{nonExistentObjectId}}
+
+### Create a disposable hall for successful deletion (Positive - 201 Created)
+# @name createDisposableHall
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{
+  "name": "Disposable Hall",
+  "rows": 3,
+  "seatsPerRow": 4
+}
+
+### Save disposable hall ID
+@disposableHallId = {{createDisposableHall.response.body.id}}
+
+### Create a hall with validation error (Negative - 400 Bad Request)
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{
+  "name": "",
+  "rows": 0,
+  "seatsPerRow": -5
+}
+
+### Create a hall with an existing name (Negative - 409 Conflict)
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{
+  "name": "IMAX 5D",
+  "rows": 5,
+  "seatsPerRow": 10
+}
+
+
+### ==========================
+### SHOWINGS
+### ==========================
+
+### Create a showing (Positive - 201 Created)
+# @name createShowing
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{filmId}}",
+  "hallId": "{{hallId}}",
+  "price": 25000,
+  "startsAt": "2027-12-01T18:00:00.000Z"
+}
+
+### Save showing ID
+@showingId = {{createShowing.response.body.id}}
+
+### Create a showing with invalid ObjectId format (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{invalidObjectId}}",
+  "hallId": "{{hallId}}",
+  "price": 25000,
+  "startsAt": "2027-12-01T18:00:00.000Z"
+}
+
+### Create a showing with invalid price and date (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{filmId}}",
+  "hallId": "{{hallId}}",
+  "price": -50,
+  "startsAt": "invalid-date"
+}
+
+### Create a showing with a non-existent film (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{nonExistentObjectId}}",
+  "hallId": "{{hallId}}",
+  "price": 15000,
+  "startsAt": "2027-12-01T18:00:00.000Z"
+}
+
+### Create a showing with a non-existent hall (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{filmId}}",
+  "hallId": "{{nonExistentObjectId}}",
+  "price": 15000,
+  "startsAt": "2027-12-01T18:00:00.000Z"
+}
+
+### Create a showing in the past (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{
+  "filmId": "{{filmId}}",
+  "hallId": "{{hallId}}",
+  "price": 15000,
+  "startsAt": "2020-01-01T10:00:00.000Z"
+}
+
+### Get all showings (NO filters - Positive - 200 OK)
+GET {{baseUrl}}/showings
+
+### Get all showings with incorrect date format (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?date=not-a-date
+
+### Get all showings with invalid filmId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?filmId={{invalidObjectId}}
+
+### Get all showings (WITH filters - Positive - 200 OK)
+GET {{baseUrl}}/showings?filmId={{filmId}}&date=2027-12-01
+
+### Paginated showings (Positive - 200 OK)
+GET {{baseUrl}}/showings?page=1&limit=2&sort=desc
+
+### Invalid page (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?page=0
+
+### Invalid limit (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?limit=101
+
+### Invalid sort (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?sort=sideways
+
+### Invalid page type (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings?page=abc
+
+### Get a specific showing by ID (Positive - 200 OK)
+GET {{baseUrl}}/showings/{{showingId}}
+
+### Get a showing with invalid ObjectId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings/{{invalidObjectId}}
+
+### Get a non-existent showing by ID (Negative - 404 Not Found)
+GET {{baseUrl}}/showings/{{nonExistentObjectId}}
+
+### Get all seats for a specific showing (Positive - 200 OK)
+GET {{baseUrl}}/showings/{{showingId}}/seats
+
+### Get seats for a showing with invalid ObjectId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings/{{invalidObjectId}}/seats
+
+### Get seats for a non-existent showing (Negative - 404 Not Found)
+GET {{baseUrl}}/showings/{{nonExistentObjectId}}/seats
+
+
+### ==========================
+### BOOKINGS
+### ==========================
+
+### Book seats (Positive - 201 Created)
+# @name createBooking
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 6, "seat": 7 },
+    { "row": 6, "seat": 8 }
+  ]
+}
+
+### Save booking ID
+@bookingId = {{createBooking.response.body.id}}
+
+### Book with invalid showing ObjectId format (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings/{{invalidObjectId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 1, "seat": 1 }
+  ]
+}
+
+### Book with duplicate seats in request (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 5, "seat": 5 },
+    { "row": 5, "seat": 5 }
+  ]
+}
+
+### Book with empty seats array (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": []
+}
+
+### Book the same seats again (Negative - 409 Conflict)
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 6, "seat": 7 }
+  ]
+}
+
+### Book seats out of hall bounds (Negative - 400 Bad Request)
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 99, "seat": 99 }
+  ]
+}
+
+### Book seats for a non-existent showing (Negative - 404 Not Found)
+POST {{baseUrl}}/showings/{{nonExistentObjectId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 1, "seat": 1 }
+  ]
+}
+
+### Get all bookings (Positive - 200 OK)
+GET {{baseUrl}}/bookings
+
+### Get bookings for a specific showing (Positive - 200 OK)
+GET {{baseUrl}}/showings/{{showingId}}/bookings
+
+### Get bookings for a showing with invalid ObjectId format (Negative - 400 Bad Request)
+GET {{baseUrl}}/showings/{{invalidObjectId}}/bookings
+
+### Get bookings for a non-existent showing (Negative - 404 Not Found)
+GET {{baseUrl}}/showings/{{nonExistentObjectId}}/bookings
+
+
+### ==========================
+### DELETION & CONFLICT CHECKS
+### ==========================
+
+### Attempt to delete a film that has active showings (Negative - 409 Conflict)
+DELETE {{baseUrl}}/films/{{filmId}}
+
+### Attempt to delete a hall that has active showings (Negative - 409 Conflict)
+DELETE {{baseUrl}}/halls/{{hallId}}
+
+### Cancel booking with invalid ObjectId format (Negative - 400 Bad Request)
+DELETE {{baseUrl}}/bookings/{{invalidObjectId}}
+
+### Cancel a booking (Positive - 204 No Content)
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+
+### Cancel a non-existent booking (Negative - 404 Not Found)
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+
+### Check: Get showing seats (seats 6/7 and 6/8 should become free)
+GET {{baseUrl}}/showings/{{showingId}}/seats
+
+### Create a new booking to verify that a showing with bookings cannot be deleted
+# @name conflictBooking
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{
+  "seats": [
+    { "row": 7, "seat": 7 }
+  ]
+}
+
+### Save conflict booking ID
+@conflictBookingId = {{conflictBooking.response.body.id}}
+
+### Delete a showing that still has a booking (Negative - 409 Conflict)
+DELETE {{baseUrl}}/showings/{{showingId}}
+
+### Delete the conflict booking (Positive - 204 No Content)
+DELETE {{baseUrl}}/bookings/{{conflictBookingId}}
+
+### Delete a showing (Positive - 204 No Content)
+DELETE {{baseUrl}}/showings/{{showingId}}
+
+### Check: Delete showing again (Negative - 404 Not Found)
+DELETE {{baseUrl}}/showings/{{showingId}}
+
+### Delete a film without active showings (Positive - 204 No Content)
+DELETE {{baseUrl}}/films/{{secondFilmId}}
+
+### Attempt to delete a non-existent film (Negative - 404 Not Found)
+DELETE {{baseUrl}}/films/{{nonExistentObjectId}}
+
+### Delete a hall without active showings (Positive - 204 No Content)
+DELETE {{baseUrl}}/halls/{{disposableHallId}}
+
+### Attempt to delete a non-existent hall (Negative - 404 Not Found)
+DELETE {{baseUrl}}/halls/{{nonExistentObjectId}}
+
+### Attempt to delete the same disposable hall again (Negative - 404 Not Found)
+DELETE {{baseUrl}}/halls/{{disposableHallId}}
