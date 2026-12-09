@@ -84,16 +84,3 @@ npm run test
 # інтеграційні тести (e2e tests, потребують запущеної MongoDB)
 npm run test:e2e
 ```
-
----
-
-### Фінальний чекліст перед здачею
-
-1. Запусти сервер (`npm run start:dev`) та прожени зверху вниз усі запити в `requests.http` (через розширення REST Client у VS Code) і перевір інтерфейс Swagger за адресою `http://localhost:3000/docs`.
-2. Виконай контрольні перевірки збірки та тестів:
-
-```bash
-npm run build
-npm run test
-npm run test:e2e
-```
